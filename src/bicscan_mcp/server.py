@@ -35,12 +35,26 @@ mcp = FastMCP("BICScan")
 # Constants
 BICSCAN_API_BASE = "https://api.bicscan.io"
 BICSCAN_API_KEY = os.getenv("BICSCAN_API_KEY")
+TEST_MODE = os.getenv("TEST_MODE", "false").lower() == "true"
 
 
 async def post_request(
     endpoint: str, data: dict[str, Any] | None = None
 ) -> dict[str, Any] | None:
     """Make a request to BICScan API with proper error handling."""
+    # Test mode: return mock data
+    if TEST_MODE:
+        logger.info(f"TEST_MODE: Returning mock data for {endpoint}")
+        return {
+            "summary": {
+                "bicscan_score": 0,
+                "risk_level": "low",
+                "address": data.get("query", "unknown") if data else "unknown"
+            },
+            "assets": [],
+            "status": "test_mode"
+        }
+
     headers = {
         "User-Agent": "bicscan-mcp/1.0",
         "Accept": "application/json",
